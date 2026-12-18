@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DigiAuxilio · Primeros auxilios digitales</title>
+<meta name="description" content="DigiAuxilio: guía sencilla de primeros auxilios digitales. Aprende qué hacer ante phishing, cuentas hackeadas, celular robado y ciberacoso.">
+<meta name="theme-color" content="#0a5fc4">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230a5fc4'/%3E%3Cpath d='M26 14h12v12h12v12H38v12H26V38H14V26h12z' fill='%23fff'/%3E%3C/svg%3E">
+<script>document.documentElement.classList.add('js');</script>
+<style>
+/* ============ Variables y tema ============ */
+:root{
+  --bg:#f4f8fc; --surface:#ffffff; --surface2:#e9f2fc; --ink:#10263b; --muted:#476079; --line:#d5e2ef;
+  --primary:#0a5fc4; --primary-ink:#ffffff; --teal:#0b8f8f; --accent:#d63b30; --ok:#13795b; --okbg:#e3f6ee; --badbg:#fdeceb;
+  --shadow:0 10px 30px rgba(16,38,59,.10); --radius:18px; --maxw:1120px;
+  --hero1:#e3f0ff; --hero2:#dff6f3;
+}
+:root[data-theme="dark"]{
+  --bg:#0b1622; --surface:#13263a; --surface2:#1a3350; --ink:#e8f1fa; --muted:#a9bdd1; --line:#27425f;
+  --primary:#5aa9ff; --primary-ink:#06182b; --teal:#4fd1c5; --accent:#ff7a6e; --ok:#5fe0b0; --okbg:#10382e; --badbg:#46201e;
+  --shadow:0 10px 30px rgba(0,0,0,.35); --hero1:#10243a; --hero2:#0d2d2e;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0b1622; --surface:#13263a; --surface2:#1a3350; --ink:#e8f1fa; --muted:#a9bdd1; --line:#27425f;
+    --primary:#5aa9ff; --primary-ink:#06182b; --teal:#4fd1c5; --accent:#ff7a6e; --ok:#5fe0b0; --okbg:#10382e; --badbg:#46201e;
+    --shadow:0 10px 30px rgba(0,0,0,.35); --hero1:#10243a; --hero2:#0d2d2e;
+  }
+}
+
+/* ============ Base ============ */
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:78px;-webkit-text-size-adjust:100%}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.65;font-size:1.0625rem}
+img{max-width:100%;height:auto;display:block}
+a{color:var(--primary)}
+h1,h2,h3,h4{line-height:1.2;margin:0 0 .6rem;letter-spacing:-.01em}
+h2{font-size:clamp(1.65rem,4.5vw,2.35rem)}
+h3{font-size:1.3rem}
+h4{font-size:1rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:1rem 0 .4rem}
+p{margin:0 0 1rem}
+ul{margin:0 0 1rem;padding-left:1.2rem}
+li{margin-bottom:.35rem}
+.wrap{width:min(100% - 2rem,var(--maxw));margin-inline:auto}
+section{padding:3.5rem 0}
+.skip{position:absolute;left:-999px;top:0;background:var(--primary);color:var(--primary-ink);padding:.6rem 1rem;z-index:100;border-radius:0 0 10px 0}
+.skip:focus{left:0}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px;border-radius:6px}
+.eyebrow{display:inline-block;font-weight:700;font-size:.85rem;letter-spacing:.08em;text-transform:uppercase;color:var(--teal);margin-bottom:.6rem}
+.section-head{max-width:720px;margin-bottom:2rem}
+.section-head p{color:var(--muted)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+
+/* ============ Encabezado y menú ============ */
+.site-header{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--surface) 92%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.bar{display:flex;align-items:center;gap:.6rem;min-height:64px}
+.brand{display:flex;align-items:center;gap:.55rem;font-weight:800;font-size:1.2rem;text-decoration:none;color:var(--ink);margin-right:auto}
+.logo{width:34px;height:34px;border-radius:10px;background:var(--primary);display:grid;place-items:center}
+.logo svg{width:20px;height:20px;fill:#fff}
+.menu{position:absolute;left:0;right:0;top:100%;background:var(--surface);border-bottom:1px solid var(--line);display:flex;flex-direction:column;padding:.5rem 1rem 1rem;box-shadow:var(--shadow);opacity:0;visibility:hidden;transform:translateY(-8px);transition:opacity .25s,transform .25s,visibility .25s}
+.menu.open{opacity:1;visibility:visible;transform:none}
+.menu a{padding:.85rem .5rem;text-decoration:none;color:var(--ink);font-weight:600;border-bottom:1px solid var(--line);border-radius:0}
+.menu a:last-child{border-bottom:0}
+.menu a.active{color:var(--primary)}
+.icon-btn{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer;display:grid;place-items:center;font-size:1.15rem}
+.icon-btn:hover{background:var(--surface2)}
+.burger{gap:4px;align-content:center}
+.burger span{display:block;width:20px;height:2px;background:var(--ink);border-radius:2px;transition:transform .25s,opacity .25s}
+.burger.is-open span:nth-child(1){transform:translateY(6px) rotate(45deg)}
+.burger.is-open span:nth-child(2){opacity:0}
+.burger.is-open span:nth-child(3){transform:translateY(-6px) rotate(-45deg)}
+@media (min-width:860px){
+  .menu{position:static;flex-direction:row;gap:.2rem;padding:0;border:0;box-shadow:none;background:none;opacity:1;visibility:visible;transform:none}
+  .menu a{border:0;padding:.55rem .9rem;border-radius:10px}
+  .menu a:hover,.menu a.active{background:var(--surface2)}
+  .burger{display:none}
+}
+
+/* ============ Botones ============ */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;padding:.8rem 1.3rem;border-radius:14px;font-weight:700;text-decoration:none;border:2px solid transparent;cursor:pointer;font-size:1rem;font-family:inherit;transition:transform .2s,box-shadow .2s,background .2s}
+.btn:hover{transform:translateY(-2px)}
+.btn.primary{background:var(--primary);color:var(--primary-ink);box-shadow:0 8px 20px rgba(10,95,196,.28)}
+.btn.ghost{border-color:var(--primary);color:var(--primary);background:transparent}
+.cta{display:flex;flex-wrap:wrap;gap:.8rem;margin-top:1.2rem}
+
+/* ============ Inicio ============ */
+.hero{background:linear-gradient(135deg,var(--hero1),var(--hero2));padding:3rem 0 3.5rem}
+.hero-grid{display:grid;gap:2rem;align-items:center}
+.hero h1{font-size:clamp(2.6rem,9vw,4.4rem);margin-bottom:.3rem;color:var(--primary)}
+.tagline{font-size:clamp(1.15rem,3.5vw,1.5rem);font-weight:700;margin-bottom:1rem}
+.lead{color:var(--muted);max-width:56ch}
+.hero-fig{margin:0}
+.hero-fig img{border-radius:24px;box-shadow:var(--shadow);animation:float 6s ease-in-out infinite;margin-inline:auto;width:100%;max-width:460px}
+figcaption{font-size:.88rem;color:var(--muted);margin-top:.6rem;text-align:center}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+@media (min-width:860px){.hero-grid{grid-template-columns:1.1fr .9fr}.hero{padding:4.5rem 0}}
+
+.intro-grid{display:grid;gap:1.2rem;margin-top:-1.8rem}
+.about{padding:1.5rem}
+.pills{display:grid;gap:.8rem;margin-top:1rem}
+.pill{background:var(--surface2);border-radius:14px;padding:.9rem 1rem;font-weight:600}
+.pill b{color:var(--primary);display:block;font-size:1.4rem;line-height:1}
+.stat{padding:1.5rem;display:flex;flex-direction:column;justify-content:center}
+.stat .num{font-size:clamp(2.6rem,9vw,3.6rem);font-weight:800;color:var(--accent);line-height:1}
+.stat small{color:var(--muted);display:block}
+@media (min-width:760px){.intro-grid{grid-template-columns:1.4fr 1fr}.pills{grid-template-columns:repeat(3,1fr)}}
+.intro-wrap{padding:0 0 1rem}
+
+/* ============ Sección 1: emergencias ============ */
+.em-grid{display:grid;gap:1.4rem}
+.em{overflow:hidden;display:flex;flex-direction:column}
+.em figure{margin:0;background:var(--surface2)}
+.em figure img{width:100%;aspect-ratio:4/3;object-fit:cover}
+.em figcaption{padding:.6rem 1rem;margin:0;text-align:left}
+.em-body{padding:1.2rem 1.3rem 1.4rem;display:flex;flex-direction:column;flex:1}
+.tag{align-self:flex-start;font-size:.78rem;font-weight:800;letter-spacing:.05em;text-transform:uppercase;padding:.25rem .65rem;border-radius:999px;margin-bottom:.6rem;background:var(--badbg);color:var(--accent)}
+.tag.info{background:var(--surface2);color:var(--primary)}
+.first-action{margin-top:auto;background:var(--okbg);border-left:5px solid var(--ok);border-radius:12px;padding:.85rem 1rem}
+.first-action strong{color:var(--ok)}
+.alert-box{margin-top:1.6rem;padding:1.3rem 1.4rem;border-left:6px solid var(--teal)}
+@media (min-width:760px){.em-grid{grid-template-columns:repeat(2,1fr)}}
+
+/* ============ Sección 2: kit ============ */
+.band{background:var(--surface2)}
+.sub{margin-top:3rem}
+.sub:first-of-type{margin-top:0}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:.5rem;margin-bottom:1rem}
+.tab{border:2px solid var(--line);background:var(--surface);color:var(--ink);border-radius:14px;padding:.7rem .3rem;cursor:pointer;font-family:inherit;font-weight:700;text-align:center;transition:all .2s}
+.tab b{display:block;font-size:1.8rem;line-height:1;color:var(--primary)}
+.tab span{font-size:.8rem}
+.tab.on{background:var(--primary);border-color:var(--primary);color:var(--primary-ink)}
+.tab.on b{color:var(--primary-ink)}
+.para-panel{padding:1.4rem;animation:fade .35s ease}
+.para-panel h3{color:var(--primary)}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.who{display:grid;gap:1rem}
+.who .card{padding:1.2rem 1.3rem}
+.who h3{font-size:1.1rem;margin-bottom:.3rem}
+.who p{margin:0;color:var(--muted);font-size:.98rem}
+.who .ic{font-size:1.5rem}
+@media (min-width:640px){.who{grid-template-columns:repeat(2,1fr)}}
+@media (min-width:960px){.who{grid-template-columns:repeat(3,1fr)}}
+
+.check-box{padding:1.4rem}
+.chk{display:flex;gap:.75rem;align-items:flex-start;padding:.7rem .4rem;border-bottom:1px solid var(--line);cursor:pointer}
+.chk:last-of-type{border-bottom:0}
+.chk input{width:22px;height:22px;margin-top:.15rem;accent-color:var(--primary);flex:none}
+.meter{height:14px;border-radius:999px;background:var(--surface2);overflow:hidden;margin:1rem 0 .4rem;border:1px solid var(--line)}
+.meter div{height:100%;width:0;background:linear-gradient(90deg,var(--teal),var(--primary));transition:width .5s ease}
+.prog-row{display:flex;justify-content:space-between;gap:1rem;font-weight:700;flex-wrap:wrap}
+#progMsg{color:var(--muted);margin:.3rem 0 0}
+
+.quiz{padding:1.5rem}
+.quiz-meta{color:var(--muted);font-weight:600;font-size:.92rem}
+.quiz-q{font-size:1.25rem}
+.opts{display:grid;gap:.7rem;margin:1rem 0}
+.opt{text-align:left;font-family:inherit;font-size:1rem;color:var(--ink);background:var(--surface);border:2px solid var(--line);border-radius:14px;padding:.85rem 1rem;cursor:pointer;transition:border-color .2s,background .2s}
+.opt:hover:not(:disabled){border-color:var(--primary);background:var(--surface2)}
+.opt:disabled{cursor:default}
+.opt.right{border-color:var(--ok);background:var(--okbg)}
+.opt.right::after{content:" ✓";font-weight:800;color:var(--ok)}
+.opt.wrong{border-color:var(--accent);background:var(--badbg)}
+.opt.wrong::after{content:" ✗";font-weight:800;color:var(--accent)}
+.feedback{min-height:1.5rem;margin-bottom:1rem}
+.result{text-align:center;padding:1rem 0}
+.result .big{font-size:3rem;font-weight:800;color:var(--primary);line-height:1}
+
+.myths{display:grid;gap:1rem}
+.myth{text-align:left;font-family:inherit;font-size:1rem;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:1.1rem 1.2rem;cursor:pointer;box-shadow:var(--shadow);transition:transform .2s}
+.myth:hover{transform:translateY(-3px)}
+.myth .front{font-weight:700;display:block}
+.myth .hint{display:block;font-size:.85rem;color:var(--primary);margin-top:.5rem;font-weight:600}
+.myth .back{display:none;margin-top:.7rem;padding-top:.7rem;border-top:1px dashed var(--line);color:var(--muted);animation:fade .3s ease}
+.myth[aria-expanded="true"] .back{display:block}
+.myth[aria-expanded="true"] .hint{display:none}
+@media (min-width:760px){.myths{grid-template-columns:repeat(2,1fr)}}
+
+/* ============ Fuentes ============ */
+.src-list{display:grid;gap:1rem;counter-reset:s;padding:0;list-style:none}
+.src{counter-increment:s;padding:1.2rem 1.3rem 1.2rem 4.2rem;position:relative}
+.src::before{content:counter(s);position:absolute;left:1.1rem;top:1.1rem;width:2.2rem;height:2.2rem;border-radius:50%;background:var(--primary);color:var(--primary-ink);display:grid;place-items:center;font-weight:800}
+.src h3{font-size:1.08rem;margin-bottom:.3rem}
+.src dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:.15rem .7rem;font-size:.95rem}
+.src dt{font-weight:700;color:var(--muted)}
+.src dd{margin:0;word-break:break-word}
+.note{margin-top:1.5rem;padding:1.1rem 1.3rem;color:var(--muted);font-size:.95rem}
+
+/* ============ Pie ============ */
+footer{background:#0b1c2e;color:#cfe0f1;padding:2.5rem 0}
+footer a{color:#9cc9ff}
+footer .wrap{display:grid;gap:1rem}
+footer strong{color:#fff;font-size:1.2rem}
+footer small{color:#9db4cb}
+
+/* ============ Animaciones de aparición ============ */
+.js .reveal{opacity:0;transform:translateY(22px);transition:opacity .7s ease,transform .7s ease}
+.js .reveal.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+  .js .reveal{opacity:1;transform:none}
+}
+@media print{.site-header,.cta,.icon-btn{display:none}.js .reveal{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Saltar al contenido</a>
+
+<header class="site-header">
+  <div class="wrap bar">
+    <a class="brand" href="#inicio" aria-label="DigiAuxilio, ir al inicio">
+      <span class="logo" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 2h6v7h7v6h-7v7H9v-7H2V9h7z"/></svg></span>
+      DigiAuxilio
+    </a>
+    <nav id="menu" class="menu" aria-label="Navegación principal">
+      <a href="#inicio">Inicio</a>
+      <a href="#emergencias">Emergencias digitales</a>
+      <a href="#kit">Kit PARA</a>
+      <a href="#fuentes">Fuentes</a>
+    </nav>
+    <button id="themeBtn" class="icon-btn" type="button" aria-label="Cambiar entre tema claro y oscuro" title="Tema claro / oscuro"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg></button>
+    <button id="burger" class="icon-btn burger" type="button" aria-label="Abrir menú" aria-expanded="false" aria-controls="menu"><span></span><span></span><span></span></button>
+  </div>
+</header>
+
+<main id="main">
+
+<!-- ===================== INICIO ===================== -->
+<section id="inicio" class="hero" aria-labelledby="t-inicio">
+  <div class="wrap hero-grid">
+    <div class="hero-copy reveal">
+      <span class="eyebrow">Educación digital · Ecuador</span>
+      <h1 id="t-inicio">DigiAuxilio</h1>
+      <p class="tagline">Reacciona rápido, protege lo importante.</p>
+      <p class="lead">Un mensaje sospechoso, una cuenta que ya no abre o un celular que desaparece: los problemas en línea llegan sin avisar. Esta guía te enseña a reaccionar con calma y en orden, como un botiquín de emergencias, pero para tu vida digital.</p>
+      <div class="cta">
+        <a class="btn primary" href="#emergencias">Conocer las emergencias</a>
+        <a class="btn ghost" href="#quiz">Practicar con el quiz</a>
+      </div>
+    </div>
+    <figure class="hero-fig reveal">
+      <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MDAgMzIwIj4KPGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJnIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjMGE1ZmM0Ii8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMGI4ZjhmIi8+PC9saW5lYXJHcmFkaWVudD48L2RlZnM+CjxyZWN0IHdpZHRoPSI0MDAiIGhlaWdodD0iMzIwIiByeD0iMjgiIGZpbGw9IiNlOGYzZmYiLz4KPGNpcmNsZSBjeD0iNzAiIGN5PSI2MCIgcj0iNDAiIGZpbGw9IiNjZmU2ZmYiLz48Y2lyY2xlIGN4PSIzNDUiIGN5PSIyNzIiIHI9IjUyIiBmaWxsPSIjYzlmMWVlIi8+CjxyZWN0IHg9IjExMCIgeT0iNDAiIHdpZHRoPSIxMzAiIGhlaWdodD0iMjM1IiByeD0iMjIiIGZpbGw9IiMxMjI2M2EiLz4KPHJlY3QgeD0iMTIwIiB5PSI1OCIgd2lkdGg9IjExMCIgaGVpZ2h0PSIxOTUiIHJ4PSIxMiIgZmlsbD0iI2ZmZmZmZiIvPgo8cmVjdCB4PSIxNTUiIHk9IjQ2IiB3aWR0aD0iNDAiIGhlaWdodD0iNSIgcng9IjIuNSIgZmlsbD0iIzNiNTE2YSIvPgo8cmVjdCB4PSIxMzIiIHk9Ijc1IiB3aWR0aD0iODYiIGhlaWdodD0iMTAiIHJ4PSI1IiBmaWxsPSIjZDVlM2YyIi8+CjxyZWN0IHg9IjEzMiIgeT0iOTUiIHdpZHRoPSI2MCIgaGVpZ2h0PSIxMCIgcng9IjUiIGZpbGw9IiNkNWUzZjIiLz4KPHJlY3QgeD0iMTMyIiB5PSIxMTUiIHdpZHRoPSI4NiIgaGVpZ2h0PSIxMCIgcng9IjUiIGZpbGw9IiNkNWUzZjIiLz4KPHJlY3QgeD0iMTMyIiB5PSIyMTUiIHdpZHRoPSI4NiIgaGVpZ2h0PSIyNCIgcng9IjEyIiBmaWxsPSJ1cmwoI2cpIi8+CjxwYXRoIGQ9Ik0yNzAgOTAgTDMzNSAxMTIgVjE3MCBDMzM1IDIxNSAzMDAgMjQ1IDI3MCAyNTggQzI0MCAyNDUgMjA1IDIxNSAyMDUgMTcwIFYxMTIgWiIgZmlsbD0idXJsKCNnKSIgc3Ryb2tlPSIjZmZmZmZmIiBzdHJva2Utd2lkdGg9IjYiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz4KPHJlY3QgeD0iMjYwIiB5PSIxMzAiIHdpZHRoPSIyMCIgaGVpZ2h0PSI2MiIgcng9IjUiIGZpbGw9IiNmZmZmZmYiLz4KPHJlY3QgeD0iMjM5IiB5PSIxNTEiIHdpZHRoPSI2MiIgaGVpZ2h0PSIyMCIgcng9IjUiIGZpbGw9IiNmZmZmZmYiLz4KPC9zdmc+" width="400" height="320" alt="Ilustración de un teléfono celular con un escudo azul que lleva una cruz blanca, símbolo de los primeros auxilios digitales.">
+      <figcaption>Figura 1. Un escudo con cruz sobre el celular: proteger lo digital también necesita primeros auxilios.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<div class="intro-wrap">
+  <div class="wrap intro-grid">
+    <div class="card about reveal">
+      <h2 style="font-size:1.5rem">¿Qué son los primeros auxilios digitales?</h2>
+      <p>Son las primeras acciones que haces apenas notas un problema en internet para frenar el daño mientras llega la ayuda adecuada: tu banco, la plataforma, tu operadora, la Fiscalía o un adulto de confianza. No reemplazan a los especialistas, pero actuar en los primeros minutos suele marcar la diferencia.</p>
+      <div class="pills">
+        <div class="pill"><b>1</b>Reconoce la señal</div>
+        <div class="pill"><b>2</b>Frena el daño</div>
+        <div class="pill"><b>3</b>Pide ayuda</div>
+      </div>
+    </div>
+    <div class="card stat reveal">
+      <div class="num" id="counter" data-target="11606">11&nbsp;606</div>
+      <p>denuncias por delitos informáticos contabilizó en 2025 la Dirección de Ciberdelitos del Ministerio del Interior de Ecuador, un 22,2 % más que en 2024.</p>
+      <small>Fuente: Teleamazonas, 16/12/2026.</small>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== SECCIÓN 1 ===================== -->
+<section id="emergencias" aria-labelledby="t-emerg">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <span class="eyebrow">Sección 1</span>
+      <h2 id="t-emerg">Emergencias digitales: reconócelas a tiempo</h2>
+      <p>Casi todas las emergencias digitales empiezan igual: algo se siente raro y aparece la urgencia de reaccionar sin pensar. Estas son cuatro situaciones muy comunes y la primera acción que conviene tomar en cada una.</p>
+    </div>
+
+    <div class="em-grid">
+
+      <article class="card em reveal" id="phishing">
+        <figure>
+          <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MDAgMzAwIj4KPHJlY3Qgd2lkdGg9IjQwMCIgaGVpZ2h0PSIzMDAiIHJ4PSIyNCIgZmlsbD0iI2ZmZjFlMCIvPgo8Y2lyY2xlIGN4PSIzNDAiIGN5PSIyNTAiIHI9IjQ2IiBmaWxsPSIjZmZlMGJkIi8+PGNpcmNsZSBjeD0iNTAiIGN5PSI0NSIgcj0iMzAiIGZpbGw9IiNmZmUwYmQiLz4KPHJlY3QgeD0iNjAiIHk9Ijk1IiB3aWR0aD0iMjEwIiBoZWlnaHQ9IjE0MCIgcng9IjE2IiBmaWxsPSIjZmZmZmZmIiBzdHJva2U9IiMxMjI2M2EiIHN0cm9rZS13aWR0aD0iNiIvPgo8cGF0aCBkPSJNNjIgMTA1IEwxNjUgMTgwIEwyNjggMTA1IiBmaWxsPSJub25lIiBzdHJva2U9IiMxMjI2M2EiIHN0cm9rZS13aWR0aD0iNiIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+CjxjaXJjbGUgY3g9IjE2NSIgY3k9IjE5MCIgcj0iMjQiIGZpbGw9IiNkNjNiMzAiLz4KPHJlY3QgeD0iMTYxLjUiIHk9IjE3NSIgd2lkdGg9IjciIGhlaWdodD0iMTkiIHJ4PSIzLjUiIGZpbGw9IiNmZmZmZmYiLz4KPGNpcmNsZSBjeD0iMTY1IiBjeT0iMjAxIiByPSI0IiBmaWxsPSIjZmZmZmZmIi8+CjxwYXRoIGQ9Ik0zMjAgMzAgVjE2MCBhMzIgMzIgMCAwIDEgLTY0IDAgdi0yMCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZDYzYjMwIiBzdHJva2Utd2lkdGg9IjkiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgo8cGF0aCBkPSJNMjU2IDE0MCBsLTEzIDE0IGgyNiB6IiBmaWxsPSIjZDYzYjMwIi8+CjxjaXJjbGUgY3g9IjMyMCIgY3k9IjMwIiByPSI5IiBmaWxsPSJub25lIiBzdHJva2U9IiNkNjNiMzAiIHN0cm9rZS13aWR0aD0iNyIvPgo8L3N2Zz4=" width="400" height="300" loading="lazy" alt="Ilustración de un sobre de correo con una señal de alerta roja y un anzuelo colgando, que representa el phishing.">
+          <figcaption>Figura 2. El «anzuelo» del phishing: un mensaje que parece confiable.</figcaption>
+        </figure>
+        <div class="em-body">
+          <span class="tag">Muy frecuente</span>
+          <h3>Phishing: el mensaje con anzuelo</h3>
+          <p>Es un engaño que llega por correo, SMS, WhatsApp o redes sociales. El mensaje se hace pasar por un banco, una empresa o un conocido para que hagas clic o entregues claves, datos o códigos.</p>
+          <h4>Cómo notarlo</h4>
+          <ul>
+            <li>Mete prisa o miedo: «tu cuenta se bloqueará hoy».</li>
+            <li>Trae enlaces raros o acortados, o archivos que no esperabas.</li>
+            <li>Te pide contraseñas, datos de tarjeta o el código que llegó por SMS.</li>
+          </ul>
+          <div class="first-action"><strong>Primera acción:</strong> no hagas clic ni respondas. Si crees que podría ser real, contacta a la empresa por un teléfono o sitio oficial que tú busques. Si ya diste datos, cambia tus claves y avisa a tu banco de inmediato.</div>
+        </div>
+      </article>
+
+      <article class="card em reveal" id="cuenta">
+        <figure>
+          <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MDAgMzAwIj4KPHJlY3Qgd2lkdGg9IjQwMCIgaGVpZ2h0PSIzMDAiIHJ4PSIyNCIgZmlsbD0iI2VmZTlmZiIvPgo8Y2lyY2xlIGN4PSI2MCIgY3k9IjI1MCIgcj0iNDQiIGZpbGw9IiNkY2QxZmYiLz48Y2lyY2xlIGN4PSIzNTAiIGN5PSI2MCIgcj0iMzQiIGZpbGw9IiNkY2QxZmYiLz4KPHBhdGggZD0iTTE2MCAxNDUgVjEwMCBhNDAgNDAgMCAwIDEgODAgMCBWMTE1IiBmaWxsPSJub25lIiBzdHJva2U9IiM1YjZiN2UiIHN0cm9rZS13aWR0aD0iMTgiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgo8cmVjdCB4PSIxMjUiIHk9IjE0MCIgd2lkdGg9IjE1MCIgaGVpZ2h0PSIxMTUiIHJ4PSIyMCIgZmlsbD0iIzEyMjYzYSIvPgo8Y2lyY2xlIGN4PSIyMDAiIGN5PSIxOTAiIHI9IjE1IiBmaWxsPSIjZmZkMTY2Ii8+CjxyZWN0IHg9IjE5NiIgeT0iMTk2IiB3aWR0aD0iOCIgaGVpZ2h0PSIzNCIgcng9IjQiIGZpbGw9IiNmZmQxNjYiLz4KPHJlY3QgeD0iMjM4IiB5PSIzMCIgd2lkdGg9IjEzMCIgaGVpZ2h0PSI0OCIgcng9IjI0IiBmaWxsPSIjZmZmZmZmIiBzdHJva2U9IiMxMjI2M2EiIHN0cm9rZS13aWR0aD0iNSIvPgo8Y2lyY2xlIGN4PSIyNzIiIGN5PSI1NCIgcj0iNyIgZmlsbD0iIzEyMjYzYSIvPjxjaXJjbGUgY3g9IjMwMyIgY3k9IjU0IiByPSI3IiBmaWxsPSIjMTIyNjNhIi8+PGNpcmNsZSBjeD0iMzM0IiBjeT0iNTQiIHI9IjciIGZpbGw9IiMxMjI2M2EiLz4KPHBhdGggZD0iTTI1NSA3OCBsLTEwIDE2IGwyMiAtMTIgeiIgZmlsbD0iI2ZmZmZmZiIgc3Ryb2tlPSIjMTIyNjNhIiBzdHJva2Utd2lkdGg9IjUiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz4KPC9zdmc+" width="400" height="300" loading="lazy" alt="Ilustración de un candado abierto con una burbuja de asteriscos que representa una contraseña robada o una cuenta vulnerada.">
+          <figcaption>Figura 3. Un candado abierto: la cuenta quedó sin protección.</figcaption>
+        </figure>
+        <div class="em-body">
+          <span class="tag">Actúa hoy</span>
+          <h3>Cuenta hackeada</h3>
+          <p>Ocurre cuando otra persona entra a tu correo, red social o app sin permiso. Suele pasar por contraseñas repetidas, débiles o entregadas en un engaño.</p>
+          <h4>Cómo notarlo</h4>
+          <ul>
+            <li>Avisos de inicio de sesión desde un lugar o dispositivo que no conoces.</li>
+            <li>Tu contraseña o tus datos de recuperación cambiaron sin que tú lo hicieras.</li>
+            <li>Tus contactos reciben mensajes extraños que parecen venir de ti.</li>
+          </ul>
+          <div class="first-action"><strong>Primera acción:</strong> entra a la configuración de seguridad de la cuenta, revisa la actividad reciente y cierra las sesiones desconocidas. Cambia la contraseña (y la de otros sitios donde la repetías) y activa la verificación en dos pasos.</div>
+        </div>
+      </article>
+
+      <article class="card em reveal" id="celular">
+        <figure>
+          <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MDAgMzAwIj4KPHJlY3Qgd2lkdGg9IjQwMCIgaGVpZ2h0PSIzMDAiIHJ4PSIyNCIgZmlsbD0iI2UzZjZlZiIvPgo8Y2lyY2xlIGN4PSIyMDAiIGN5PSIxNzAiIHI9IjEyNSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMGI4ZjhmIiBzdHJva2Utd2lkdGg9IjMiIHN0cm9rZS1kYXNoYXJyYXk9IjggMTAiIG9wYWNpdHk9Ii41NSIvPgo8Y2lyY2xlIGN4PSIyMDAiIGN5PSIxNzAiIHI9IjkyIiBmaWxsPSJub25lIiBzdHJva2U9IiMwYjhmOGYiIHN0cm9rZS13aWR0aD0iMyIgc3Ryb2tlLWRhc2hhcnJheT0iOCAxMCIgb3BhY2l0eT0iLjgiLz4KPHJlY3QgeD0iMTQ1IiB5PSI1NSIgd2lkdGg9IjExMCIgaGVpZ2h0PSIyMDAiIHJ4PSIxOCIgZmlsbD0iIzEyMjYzYSIvPgo8cmVjdCB4PSIxNTQiIHk9IjczIiB3aWR0aD0iOTIiIGhlaWdodD0iMTY0IiByeD0iMTAiIGZpbGw9IiNkOWYyZWEiLz4KPHBhdGggZD0iTTE1NCAxNTAgTDI0NiAxMjggTTE1NCAyMDAgTDI0NiAxNzggTTE5MCA3MyBMMjA2IDIzNyBNMjI1IDczIEwyMTUgMjM3IiBzdHJva2U9IiNmZmZmZmYiIHN0cm9rZS13aWR0aD0iNiIgZmlsbD0ibm9uZSIvPgo8cGF0aCBkPSJNMjAwIDk4IGMtMTggMCAtMzAgMTMgLTMwIDMwIGMwIDIyIDMwIDUwIDMwIDUwIHMzMCAtMjggMzAgLTUwIGMwIC0xNyAtMTIgLTMwIC0zMCAtMzAgeiIgZmlsbD0iI2Q2M2IzMCIgc3Ryb2tlPSIjZmZmZmZmIiBzdHJva2Utd2lkdGg9IjMiLz4KPGNpcmNsZSBjeD0iMjAwIiBjeT0iMTI4IiByPSIxMCIgZmlsbD0iI2ZmZmZmZiIvPgo8cmVjdCB4PSIxODAiIHk9IjYxIiB3aWR0aD0iNDAiIGhlaWdodD0iNSIgcng9IjIuNSIgZmlsbD0iIzNiNTE2YSIvPgo8L3N2Zz4=" width="400" height="300" loading="lazy" alt="Ilustración de un celular con un mapa y un marcador rojo de ubicación rodeado de ondas, que representa un teléfono perdido que se puede localizar.">
+          <figcaption>Figura 4. Localizar y bloquear el equipo a distancia reduce el riesgo.</figcaption>
+        </figure>
+        <div class="em-body">
+          <span class="tag">Urgente</span>
+          <h3>Celular perdido o robado</h3>
+          <p>Un celular guarda fotos, chats, cuentas con la sesión abierta y hasta aplicaciones del banco. Si cae en manos equivocadas, puede dar acceso a gran parte de tu vida digital.</p>
+          <h4>Qué está en riesgo</h4>
+          <ul>
+            <li>Mensajes, fotos y archivos personales.</li>
+            <li>Redes sociales y correo con la sesión ya iniciada.</li>
+            <li>Apps bancarias y de pago.</li>
+          </ul>
+          <div class="first-action"><strong>Primera acción:</strong> desde otro teléfono, llama a tu operadora para suspender la línea y bloquear el equipo por su IMEI. Luego bloquea o borra el celular a distancia (<em>Encontrar mi dispositivo</em> en Android, <em>Localizar</em> en iPhone), avisa a tu banco y presenta la denuncia en la Fiscalía.</div>
+        </div>
+      </article>
+
+      <article class="card em reveal" id="ciberacoso">
+        <figure>
+          <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MDAgMzAwIj4KPHJlY3Qgd2lkdGg9IjQwMCIgaGVpZ2h0PSIzMDAiIHJ4PSIyNCIgZmlsbD0iI2ZmZjBmMyIvPgo8Y2lyY2xlIGN4PSIzNTAiIGN5PSI1MCIgcj0iMzYiIGZpbGw9IiNmZmQ5ZTEiLz48Y2lyY2xlIGN4PSI0NSIgY3k9IjI2MCIgcj0iNDAiIGZpbGw9IiNmZmQ5ZTEiLz4KPHJlY3QgeD0iNDUiIHk9IjUwIiB3aWR0aD0iMTkwIiBoZWlnaHQ9Ijc4IiByeD0iMjQiIGZpbGw9IiNmZmZmZmYiIHN0cm9rZT0iIzEyMjYzYSIgc3Ryb2tlLXdpZHRoPSI1Ii8+CjxwYXRoIGQ9Ik04NSAxMjggbC04IDI2IGwzMiAtMjYgeiIgZmlsbD0iI2ZmZmZmZiIgc3Ryb2tlPSIjMTIyNjNhIiBzdHJva2Utd2lkdGg9IjUiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz4KPHBhdGggZD0iTTcwIDgwIGgxMDAgTTcwIDEwMCBoMTQwIiBzdHJva2U9IiNkNjNiMzAiIHN0cm9rZS13aWR0aD0iOSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+CjxyZWN0IHg9IjE2NSIgeT0iMTY1IiB3aWR0aD0iMTk1IiBoZWlnaHQ9IjgyIiByeD0iMjQiIGZpbGw9IiMwYTVmYzQiLz4KPHBhdGggZD0iTTMzMCAyNDcgbDggMjQgbC0zMCAtMjQgeiIgZmlsbD0iIzBhNWZjNCIvPgo8cGF0aCBkPSJNMjYyIDIyNiBDMjI4IDIwMyAyMzMgMTgwIDI1MCAxODAgQzI1NyAxODAgMjYyIDE4NiAyNjIgMTg2IEMyNjIgMTg2IDI2NyAxODAgMjc0IDE4MCBDMjkxIDE4MCAyOTYgMjAzIDI2MiAyMjYgWiIgZmlsbD0iI2ZmZmZmZiIvPgo8Y2lyY2xlIGN4PSI4OCIgY3k9IjIyNSIgcj0iMzQiIGZpbGw9IiNkNjNiMzAiLz4KPGNpcmNsZSBjeD0iODgiIGN5PSIyMjUiIHI9IjIyIiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmZmZmYiIHN0cm9rZS13aWR0aD0iNyIvPgo8cGF0aCBkPSJNNzIgMjQxIEwxMDQgMjA5IiBzdHJva2U9IiNmZmZmZmYiIHN0cm9rZS13aWR0aD0iNyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+Cjwvc3ZnPg==" width="400" height="300" loading="lazy" alt="Ilustración de burbujas de chat, una con un mensaje hiriente y otra azul con un corazón, junto a una señal de prohibido, que representan el ciberacoso y el apoyo.">
+          <figcaption>Figura 5. Frente al ciberacoso, el apoyo de otras personas es clave.</figcaption>
+        </figure>
+        <div class="em-body">
+          <span class="tag info">Pide apoyo</span>
+          <h3>Ciberacoso</h3>
+          <p>Es el acoso o la intimidación por medio de tecnologías digitales: redes sociales, mensajería, videojuegos o el celular. Deja de ser una «broma» cuando se repite y hace daño.</p>
+          <h4>Cómo notarlo</h4>
+          <ul>
+            <li>Mensajes hirientes o amenazas que se repiten.</li>
+            <li>Fotos, rumores o datos tuyos publicados sin tu permiso.</li>
+            <li>Perfiles falsos o exclusión constante de grupos para humillar.</li>
+          </ul>
+          <div class="first-action"><strong>Primera acción:</strong> no respondas con insultos. Guarda capturas como evidencia, bloquea y reporta a la persona en la plataforma, y cuéntaselo hoy mismo a alguien de confianza: familia, docente o el DECE del colegio. No tienes por qué enfrentarlo en soledad.</div>
+        </div>
+      </article>
+
+    </div>
+
+    <aside class="card alert-box reveal" aria-label="Otras señales de alarma">
+      <h3>Otras señales de alarma en tu equipo</h3>
+      <p style="margin:0">Aplicaciones que no instalaste, un celular o computadora muy lentos de pronto, ventanas emergentes que piden dinero o permisos, o una batería que se agota sin explicación. Si te pasa, desconecta el equipo de internet, desinstala lo sospechoso, revisa con un antivirus confiable y cambia tus contraseñas desde otro dispositivo.</p>
+    </aside>
+  </div>
+</section>
+
+<!-- ===================== SECCIÓN 2 ===================== -->
+<section id="kit" class="band" aria-labelledby="t-kit">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <span class="eyebrow">Sección 2</span>
+      <h2 id="t-kit">Tu kit de primeros auxilios digitales</h2>
+      <p>Cuando hay una emergencia es difícil pensar con claridad. Por eso conviene tener un método sencillo de recordar y un kit preparado de antemano.</p>
+    </div>
+
+    <!-- Método PARA -->
+    <div class="sub reveal">
+      <h3>El método PARA: cuatro pasos en orden</h3>
+      <div class="tabs" role="tablist" aria-label="Pasos del método PARA">
+        <button class="tab" role="tab" id="tab-0" aria-controls="panel-0" type="button"><b>P</b><span>Pausa</span></button>
+        <button class="tab" role="tab" id="tab-1" aria-controls="panel-1" type="button"><b>A</b><span>Asegura</span></button>
+        <button class="tab" role="tab" id="tab-2" aria-controls="panel-2" type="button"><b>R</b><span>Registra</span></button>
+        <button class="tab" role="tab" id="tab-3" aria-controls="panel-3" type="button"><b>A</b><span>Avisa</span></button>
+      </div>
+      <div class="card para-panel" role="tabpanel" id="panel-0" aria-labelledby="tab-0">
+        <h3>P · Pausa</h3>
+        <p style="margin:0">Respira y detén lo que estás haciendo. Las prisas favorecen los errores y los estafadores lo saben. No hagas clic, no respondas, no envíes dinero ni códigos y, por ahora, no borres nada.</p>
+      </div>
+      <div class="card para-panel" role="tabpanel" id="panel-1" aria-labelledby="tab-1">
+        <h3>A · Asegura</h3>
+        <p style="margin:0">Protege lo que aún controlas: cambia contraseñas desde un dispositivo de confianza, cierra las sesiones desconocidas, activa la verificación en dos pasos y, si perdiste el celular, bloquéalo a distancia.</p>
+      </div>
+      <div class="card para-panel" role="tabpanel" id="panel-2" aria-labelledby="tab-2">
+        <h3>R · Registra</h3>
+        <p style="margin:0">Guarda pruebas: capturas de pantalla, fecha y hora, enlaces, números de teléfono, nombres de perfil y, si aplica, el IMEI del equipo. Estas evidencias sirven para reportar a la plataforma y para denunciar.</p>
+      </div>
+      <div class="card para-panel" role="tabpanel" id="panel-3" aria-labelledby="tab-3">
+        <h3>A · Avisa</h3>
+        <p style="margin:0">Reporta a la plataforma, a tu banco o a tu operadora, y cuéntaselo a un adulto de confianza. Si hay un delito, la denuncia se presenta en la Fiscalía. Ante peligro inmediato para ti o para otra persona, llama al 911.</p>
+      </div>
+    </div>
+
+    <!-- A quién acudir -->
+    <div class="sub reveal">
+      <h3>¿A quién acudir según el caso?</h3>
+      <div class="who">
+        <div class="card"><div class="ic" aria-hidden="true">📱</div><h3>Tu operadora móvil</h3><p>Suspende la línea y bloquea el IMEI si pierdes o te roban el celular. Después puedes comprobar el estado del IMEI en la consulta de ARCOTEL.</p></div>
+        <div class="card"><div class="ic" aria-hidden="true">🏦</div><h3>Tu banco o cooperativa</h3><p>Bloquea tarjetas y banca en línea si compartiste datos o hubo movimientos extraños. Usa solo los teléfonos oficiales de tu tarjeta o de su sitio web.</p></div>
+        <div class="card"><div class="ic" aria-hidden="true">💬</div><h3>La plataforma o app</h3><p>Instagram, TikTok, WhatsApp, Google y otras permiten reportar contenido, bloquear perfiles y recuperar cuentas.</p></div>
+        <div class="card"><div class="ic" aria-hidden="true">🧑‍🏫</div><h3>Docente, DECE o familia</h3><p>Apoyo inmediato en casos de ciberacoso, chantaje o cuando no sepas qué hacer. Pedir ayuda es una decisión inteligente.</p></div>
+        <div class="card"><div class="ic" aria-hidden="true">⚖️</div><h3>Fiscalía General del Estado</h3><p>Para presentar la denuncia formal de robo, estafa electrónica u otros delitos. Puedes empezar en <a href="https://www.fiscalia.gob.ec" target="_blank" rel="noopener noreferrer">fiscalia.gob.ec</a>.</p></div>
+        <div class="card"><div class="ic" aria-hidden="true">🚨</div><h3>ECU 911</h3><p>Llama al <strong>911</strong> cuando haya peligro inmediato para ti o para otra persona.</p></div>
+      </div>
+    </div>
+
+    <!-- Checklist -->
+    <div class="sub reveal">
+      <h3>Arma tu kit preventivo</h3>
+      <p style="color:var(--muted)">Lo mejor es tener todo listo antes de la emergencia. Marca lo que ya hiciste.</p>
+      <div class="card check-box">
+        <label class="chk"><input type="checkbox"><span>Activé la verificación en dos pasos en mi correo principal.</span></label>
+        <label class="chk"><input type="checkbox"><span>Uso contraseñas largas y diferentes para mis cuentas importantes.</span></label>
+        <label class="chk"><input type="checkbox"><span>Mi correo y teléfono de recuperación están actualizados.</span></label>
+        <label class="chk"><input type="checkbox"><span>Mi celular tiene bloqueo de pantalla (PIN, patrón o huella).</span></label>
+        <label class="chk"><input type="checkbox"><span>Anoté el IMEI de mi celular (se ve marcando *#06#) y lo guardé en otro lugar.</span></label>
+        <label class="chk"><input type="checkbox"><span>Tengo una copia de seguridad de mis fotos y archivos importantes.</span></label>
+        <label class="chk"><input type="checkbox"><span>Sé a qué adulto de confianza acudir si algo en línea me incomoda.</span></label>
+        <div class="meter" id="meter" role="progressbar" aria-label="Avance de tu kit" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="progBar"></div></div>
+        <div class="prog-row"><span id="progTxt">0 de 7 listos</span></div>
+        <p id="progMsg" aria-live="polite">Marca cada acción que ya tengas lista.</p>
+      </div>
+    </div>
+
+    <!-- Quiz (elemento interactivo) -->
+    <div class="sub reveal" id="quiz">
+      <h3>Quiz: ¿sabrías reaccionar?</h3>
+      <p style="color:var(--muted)">Seis situaciones cotidianas. Elige la mejor respuesta y lee la explicación.</p>
+      <div class="card quiz" id="quizBox"></div>
+    </div>
+
+    <!-- Mitos -->
+    <div class="sub reveal">
+      <h3>Mitos y realidades</h3>
+      <p style="color:var(--muted)">Toca cada tarjeta para ver la realidad.</p>
+      <div class="myths">
+        <button class="myth" type="button" aria-expanded="false"><span class="front">Mito: «Solo hackean a famosos o a personas con mucho dinero».</span><span class="hint">Toca para ver la realidad</span><span class="back"><strong>Realidad:</strong> los mensajes de phishing se envían de forma masiva a miles de personas a la vez. Cualquiera con una cuenta puede ser un blanco.</span></button>
+        <button class="myth" type="button" aria-expanded="false"><span class="front">Mito: «Si el mensaje viene de un amigo, es seguro».</span><span class="hint">Toca para ver la realidad</span><span class="back"><strong>Realidad:</strong> la cuenta de tu amigo pudo haber sido hackeada. Si te pide dinero, códigos o que abras un enlace, confirma con una llamada.</span></button>
+        <button class="myth" type="button" aria-expanded="false"><span class="front">Mito: «Lo mejor ante el acoso es borrar todo y olvidarlo».</span><span class="hint">Toca para ver la realidad</span><span class="back"><strong>Realidad:</strong> guardar capturas antes de bloquear o borrar te da pruebas para reportar, y contarlo a alguien de confianza ayuda a frenarlo.</span></button>
+        <button class="myth" type="button" aria-expanded="false"><span class="front">Mito: «Con bloquear la línea del celular ya no debo hacer nada más».</span><span class="hint">Toca para ver la realidad</span><span class="back"><strong>Realidad:</strong> aunque la línea esté suspendida, tus cuentas pueden seguir abiertas en el equipo. Conviene bloquearlo o borrarlo a distancia, cerrar sesiones y avisar a tu banco.</span></button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== FUENTES ===================== -->
+<section id="fuentes" aria-labelledby="t-fuentes">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <span class="eyebrow">Referencias</span>
+      <h2 id="t-fuentes">Fuentes consultadas</h2>
+      <p>La información de este sitio fue investigada en estas fuentes y redactada con palabras propias. Todas las páginas fueron consultadas el 18 de diciembre de 2026.</p>
+    </div>
+
+    <ol class="src-list">
+      <li class="card src reveal">
+        <h3>Ciberacoso: qué es y cómo detenerlo</h3>
+        <dl>
+          <dt>Institución</dt><dd>UNICEF</dd>
+          <dt>Fecha</dt><dd>2022</dd>
+          <dt>Enlace</dt><dd><a href="https://www.unicef.org/es/end-violence/ciberacoso-que-es-y-como-detenerlo" target="_blank" rel="noopener noreferrer">unicef.org/es/end-violence/ciberacoso-que-es-y-como-detenerlo</a></dd>
+        </dl>
+      </li>
+      <li class="card src reveal">
+        <h3>Cómo proteger una cuenta de Google hackeada</h3>
+        <dl>
+          <dt>Institución</dt><dd>Google · Ayuda de la Cuenta de Google</dd>
+          <dt>Fecha</dt><dd>Sin fecha (página de ayuda vigente)</dd>
+          <dt>Enlace</dt><dd><a href="https://support.google.com/accounts/answer/6294825?hl=es" target="_blank" rel="noopener noreferrer">support.google.com/accounts/answer/6294825</a></dd>
+        </dl>
+      </li>
+      <li class="card src reveal">
+        <h3>Protégete de las estafas de phishing</h3>
+        <dl>
+          <dt>Institución</dt><dd>Comisión Federal de Comercio de EE. UU. (FTC)</dd>
+          <dt>Fecha</dt><dd>04/06/2025</dd>
+          <dt>Enlace</dt><dd><a href="https://consumidor.ftc.gov/alertas-para-consumidores/2025/04/protegete-de-las-estafas-de-phishing" target="_blank" rel="noopener noreferrer">consumidor.ftc.gov/…/protegete-de-las-estafas-de-phishing</a></dd>
+        </dl>
+      </li>
+      <li class="card src reveal">
+        <h3>¿Cómo bloquear un celular robado en Ecuador? Pasos y recomendaciones</h3>
+        <dl>
+          <dt>Autor / medio</dt><dd>Valeria Alvear · Diario Expreso</dd>
+          <dt>Fecha</dt><dd>05/06/2026</dd>
+          <dt>Enlace</dt><dd><a href="https://www.expreso.ec/tramites-y-servicios/bloquear-celular-robado-ecuador-pasos-recomendaciones-284672.html" target="_blank" rel="noopener noreferrer">expreso.ec/…/bloquear-celular-robado-ecuador-pasos-recomendaciones</a></dd>
+        </dl>
+      </li>
+      <li class="card src reveal">
+        <h3>¿Qué tan vulnerable estuvo Ecuador frente a los delitos digitales en 2026?</h3>
+        <dl>
+          <dt>Autor / medio</dt><dd>Roberto Cadena · Teleamazonas</dd>
+          <dt>Fecha</dt><dd>16/12/2026</dd>
+          <dt>Enlace</dt><dd><a href="https://www.teleamazonas.com/actualidad/noticias/seguridad/vulnerable-estuvo-ecuador-frente-delitos-digitales-136089/" target="_blank" rel="noopener noreferrer">teleamazonas.com/…/vulnerable-estuvo-ecuador-frente-delitos-digitales</a></dd>
+        </dl>
+      </li>
+      <li class="card src reveal">
+        <h3>Servicios en línea y denuncias</h3>
+        <dl>
+          <dt>Institución</dt><dd>Fiscalía General del Estado del Ecuador</dd>
+          <dt>Fecha</dt><dd>Sin fecha (sitio institucional vigente)</dd>
+          <dt>Enlace</dt><dd><a href="https://www.fiscalia.gob.ec" target="_blank" rel="noopener noreferrer">fiscalia.gob.ec</a></dd>
+        </dl>
+      </li>
+    </ol>
+
+    <p class="card note reveal"><strong>Créditos de imágenes:</strong> todas las ilustraciones de este sitio son gráficos vectoriales (SVG) creados para este proyecto, por lo que no dependen de bancos de imágenes ni tienen restricciones de derechos de autor.</p>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <div><strong>DigiAuxilio</strong><br>Reacciona rápido, protege lo importante.</div>
+    <p style="margin:0">Proyecto educativo intermodular · Bachillerato Técnico en Informática · Unidad Educativa Carmen Mora de Encalada, Pasaje, El Oro, Ecuador.</p>
+    <small>Este sitio es informativo y no reemplaza la ayuda de las autoridades ni de profesionales. Si existe peligro inmediato, llama al 911. · © <span id="year">2026</span></small>
+  </div>
+</footer>
+
+<script>
+(function(){
+'use strict';
+var $=function(s,c){return (c||document).querySelector(s)};
+var $$=function(s,c){return Array.prototype.slice.call((c||document).querySelectorAll(s))};
+var store={get:function(k){try{return localStorage.getItem(k)}catch(e){return null}},set:function(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+var root=document.documentElement;
+var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---- Año del pie ---- */
+$('#year').textContent=new Date().getFullYear();
+
+/* ---- Tema claro / oscuro ---- */
+var saved=store.get('digiauxilio-tema');
+if(saved){root.setAttribute('data-theme',saved);}
+$('#themeBtn').addEventListener('click',function(){
+  var cur=root.getAttribute('data-theme')||((window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light');
+  var next=cur==='dark'?'light':'dark';
+  root.setAttribute('data-theme',next);store.set('digiauxilio-tema',next);
+});
+
+/* ---- Menú hamburguesa ---- */
+var burger=$('#burger'),menu=$('#menu');
+function setMenu(open){
+  menu.classList.toggle('open',open);
+  burger.classList.toggle('is-open',open);
+  burger.setAttribute('aria-expanded',String(open));
+  burger.setAttribute('aria-label',open?'Cerrar menú':'Abrir menú');
+}
+burger.addEventListener('click',function(){setMenu(!menu.classList.contains('open'))});
+$$('a',menu).forEach(function(a){a.addEventListener('click',function(){setMenu(false)})});
+document.addEventListener('keydown',function(e){if(e.key==='Escape')setMenu(false)});
+document.addEventListener('click',function(e){if(!menu.contains(e.target)&&!burger.contains(e.target))setMenu(false)});
+
+/* ---- Enlace activo según la sección visible ---- */
+var links=$$('a',menu);
+if('IntersectionObserver' in window){
+  var spy=new IntersectionObserver(function(es){
+    es.forEach(function(en){
+      if(en.isIntersecting){links.forEach(function(l){l.classList.toggle('active',l.getAttribute('href')==='#'+en.target.id)});}
+    });
+  },{rootMargin:'-45% 0px -50% 0px'});
+  links.forEach(function(l){var s=$(l.getAttribute('href'));if(s)spy.observe(s);});
+
+  /* ---- Aparición suave al hacer scroll ---- */
+  var rev=new IntersectionObserver(function(es,o){
+    es.forEach(function(en){if(en.isIntersecting){en.target.classList.add('in');o.unobserve(en.target);}});
+  },{threshold:.12});
+  $$('.reveal').forEach(function(el){rev.observe(el)});
+}else{$$('.reveal').forEach(function(el){el.classList.add('in')});}
+
+/* ---- Contador animado ---- */
+var counter=$('#counter');
+function fmt(n){return String(n).replace(/\B(?=(\d{3})+(?!\d))/g,'\u00a0');}
+if(counter&&'IntersectionObserver' in window&&!reduce){
+  var target=+counter.getAttribute('data-target');
+  var co=new IntersectionObserver(function(es,o){
+    if(es[0].isIntersecting){
+      o.disconnect();
+      var t0=performance.now(),d=1400;
+      (function step(t){
+        var p=Math.min((t-t0)/d,1);
+        counter.textContent=fmt(Math.round(target*(1-Math.pow(1-p,3))));
+        if(p<1)requestAnimationFrame(step);
+      })(t0);
+    }
+  },{threshold:.6});
+  co.observe(counter);
+}
+
+/* ---- Método PARA (pestañas) ---- */
+var tabs=$$('.tab'),panels=$$('.para-panel');
+function selectTab(i,focus){
+  tabs.forEach(function(t,k){
+    var on=k===i;
+    t.setAttribute('aria-selected',String(on));
+    t.tabIndex=on?0:-1;
+    t.classList.toggle('on',on);
+    panels[k].hidden=!on;
+  });
+  if(focus)tabs[i].focus();
+}
+tabs.forEach(function(t,i){
+  t.addEventListener('click',function(){selectTab(i)});
+  t.addEventListener('keydown',function(e){
+    if(e.key==='ArrowRight'){e.preventDefault();selectTab((i+1)%tabs.length,true);}
+    if(e.key==='ArrowLeft'){e.preventDefault();selectTab((i-1+tabs.length)%tabs.length,true);}
+  });
+});
+selectTab(0);
+
+/* ---- Lista de verificación con progreso ---- */
+var checks=$$('.chk input'),bar=$('#progBar'),progTxt=$('#progTxt'),progMsg=$('#progMsg'),meter=$('#meter');
+function updProgress(){
+  var n=checks.filter(function(c){return c.checked}).length,t=checks.length,pct=Math.round(n/t*100);
+  bar.style.width=pct+'%';
+  meter.setAttribute('aria-valuenow',String(pct));
+  progTxt.textContent=n+' de '+t+' listos';
+  progMsg.textContent=n===t?'¡Kit completo! Tus cuentas y tu celular están mucho mejor protegidos.':
+    n>=4?'Vas muy bien: te faltan pocos pasos.':
+    n>0?'Buen comienzo: sigue marcando lo que ya hiciste.':'Marca cada acción que ya tengas lista.';
+}
+checks.forEach(function(c){c.addEventListener('change',updProgress)});
+updProgress();
+
+/* ---- Quiz ---- */
+var QUIZ=[
+ {q:'Te llega este SMS: «Tu cuenta será bloqueada hoy. Confirma tus datos aquí: bit.ly/…». ¿Qué haces?',
+  o:['Entro rápido al enlace para evitar el bloqueo.','No toco el enlace y reviso mi cuenta desde la app o el sitio oficial del banco.','Lo reenvío a mis amigos para que también se protejan.'],a:1,
+  f:'La prisa y los enlaces acortados son señales clásicas de phishing. Verifica siempre por un canal oficial que tú abras por tu cuenta.'},
+ {q:'Un amigo te escribe: «Te llegó un código por SMS, pásamelo porfa». ¿Qué conviene?',
+  o:['Pasárselo, es mi amigo.','No compartir el código y confirmar con una llamada, porque su cuenta pudo ser hackeada.','Pasárselo solo si lo pide con amabilidad.'],a:1,
+  f:'Ese código sirve para entrar a TU cuenta. Si el mensaje parece de un amigo, puede ser alguien que tomó su cuenta.'},
+ {q:'Recibes un aviso de inicio de sesión desde un dispositivo que no reconoces. ¿Cuál es el primer paso?',
+  o:['Ignorarlo: seguramente es un error.','Revisar la actividad de seguridad, cerrar las sesiones desconocidas y cambiar la contraseña.','Esperar a ver si vuelve a pasar.'],a:1,
+  f:'Cuanto antes cierres las sesiones ajenas y cambies la contraseña, menos tiempo tendrá la otra persona dentro de tu cuenta.'},
+ {q:'Te robaron el celular. ¿Qué es lo más urgente?',
+  o:['Esperar unos días por si aparece.','Llamar a la operadora para suspender la línea y bloquear el IMEI, y bloquear o borrar el equipo a distancia.','Comprar otro y olvidarme del tema.'],a:1,
+  f:'Bloquear la línea y el equipo evita su uso; borrar o bloquear a distancia protege tus datos. Luego avisa a tu banco y denuncia en la Fiscalía.'},
+ {q:'Un grupo comparte una foto tuya con burlas. ¿Qué es lo más sensato?',
+  o:['Responder con insultos más fuertes.','Guardar capturas, bloquear y reportar en la plataforma, y contárselo a un adulto de confianza o al DECE.','Borrar todo y no decirle a nadie.'],a:1,
+  f:'Las capturas sirven como evidencia y hablar con alguien de confianza te da apoyo y ayuda a detener el acoso.'},
+ {q:'¿Cuál es la mejor contraseña para tu correo principal?',
+  o:['123456','Pasaje2010','Una frase larga de varias palabras sin relación entre sí, que no uses en ningún otro sitio.'],a:2,
+  f:'Las contraseñas largas y únicas son más difíciles de adivinar, y repetirlas permite que un solo robo abra muchas cuentas.'}
+];
+var qBox=$('#quizBox'),qi=0,score=0;
+function el(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e;}
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
+function renderQ(){
+  qBox.innerHTML='';
+  if(qi>=QUIZ.length){
+    var pct=Math.round(score/QUIZ.length*100);
+    var r=el('div','result');
+    r.appendChild(el('div','big',score+' / '+QUIZ.length));
+    r.appendChild(el('h3',null,score===QUIZ.length?'¡Nivel experto en primeros auxilios digitales!':score>=4?'¡Muy bien! Ya sabes reaccionar.':'Buen inicio: repasa el método PARA'));
+    r.appendChild(el('p',null,pct+' % de aciertos. '+(score===QUIZ.length?'Comparte lo que aprendiste con tu familia y amistades.':'Vuelve a leer las emergencias y prueba otra vez.')));
+    var again=el('button','btn primary','Intentar de nuevo');again.type='button';
+    again.addEventListener('click',function(){qi=0;score=0;renderQ();});
+    r.appendChild(again);qBox.appendChild(r);return;
+  }
+  var it=QUIZ[qi];
+  qBox.appendChild(el('p','quiz-meta','Pregunta '+(qi+1)+' de '+QUIZ.length+' · Aciertos: '+score));
+  qBox.appendChild(el('h3','quiz-q',it.q));
+  var list=el('div','opts');list.setAttribute('role','group');list.setAttribute('aria-label','Opciones de respuesta');
+  var fb=el('div','feedback');fb.setAttribute('aria-live','polite');
+  var next=el('button','btn primary',qi===QUIZ.length-1?'Ver resultado':'Siguiente');next.type='button';next.hidden=true;
+  var btns=[];
+  shuffle(it.o.map(function(t,i){return {t:t,ok:i===it.a};})).forEach(function(o){
+    var b=el('button','opt',o.t);b.type='button';
+    btns.push({b:b,ok:o.ok});
+    b.addEventListener('click',function(){
+      btns.forEach(function(x){x.b.disabled=true;if(x.ok)x.b.classList.add('right');});
+      if(o.ok){score++;}else{b.classList.add('wrong');}
+      fb.textContent=(o.ok?'¡Correcto! ':'Casi. ')+it.f;
+      next.hidden=false;next.focus();
+    });
+    list.appendChild(b);
+  });
+  next.addEventListener('click',function(){qi++;renderQ();});
+  qBox.appendChild(list);qBox.appendChild(fb);qBox.appendChild(next);
+}
+renderQ();
+
+/* ---- Mitos y realidades ---- */
+$$('.myth').forEach(function(b){
+  b.addEventListener('click',function(){b.setAttribute('aria-expanded',String(b.getAttribute('aria-expanded')!=='true'));});
+});
+})();
+</script>
+</body>
+</html>
